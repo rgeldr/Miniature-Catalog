@@ -1,0 +1,28 @@
+---
+description Enforces strict Test-Driven Development (TDD) workflow for feature and bugfix work.
+globs 
+alwaysApply true
+---
+
+# Test-Driven Development (TDD) Workflow
+
+You must strictly follow the Red-Green-Refactor cycle for all code changes. Never write implementation code before a failing test exists.
+
+## 1. Red Phase (Write Failing Tests First)
+- Confirm Requirements Before writing test files, list the test cases and edge cases you plan to cover and ask for user confirmation.
+- No Premature Implementation Write tests based strictly on expected inputs and outputs. Do NOT create mock implementations, stubs, or placeholder functions for code that doesn't exist yet.
+- Verify Failure Run the test suite (prefer running single, targeted test files for speed) and confirm the new tests fail for the expected reason. Stop and wait for user reviewcommit before moving to the Green phase unless instructed otherwise.
+
+## 2. Green Phase (Make Tests Pass)
+- Do Not Modify Tests Never alter, weaken, or delete existing tests to make them pass. Treat the test suite as a locked specification.
+- Minimal Code Write only the simplest, most direct implementation code required to make the failing tests pass. Avoid over-engineering or adding unrequested features.
+- Verify Success Run the tests and iterate until all tests pass.
+
+## 3. Refactor Phase (Clean Up)
+- Improve Structure Once tests are green, refactor the implementation code for readability, maintainability, and adherence to project conventions.
+- Re-verify Run the test suite and typechecker after refactoring to ensure everything remains green.
+
+## Test Quality Standards
+- Isolation Keep each test independent of others and avoid excessive mocking.
+- Clarity Use descriptive test names that clearly state the expected behavior.
+- Commands Use `[INSERT YOUR TEST COMMAND, e.g., npm test]` to run tests and `[INSERT TYPECHECK COMMAND, e.g., npm run typecheck]` to check types.
