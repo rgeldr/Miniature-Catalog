@@ -1,8 +1,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 
-/** YY.M.N — month without leading zero (semver-safe). */
-export const versionPattern = /^(\d{2})\.(1[0-2]|[1-9])\.([1-9]\d*)$/;
+const versionPattern = /^(\d{2})\.(1[0-2]|[1-9])\.([1-9]\d*)$/;
 
 const paddedMonthPattern = /^(\d{2})\.0([1-9])\.([1-9]\d*)$/;
 
@@ -33,11 +32,19 @@ export function nextBumpVersion(current, prefixNow) {
     : `${prefixNow}.1`;
 }
 
+export function normalizeProjectVersion(version) {
+  const padded = paddedMonthPattern.exec(version);
+  if (padded) {
+    return `${padded[1]}.${Number(padded[2])}.${padded[3]}`;
+  }
+  return rejectInvalidVersion(version);
+}
+
 export function rejectInvalidVersion(version) {
   if (paddedMonthPattern.test(version)) {
     const match = paddedMonthPattern.exec(version);
     throw new Error(
-      `${version} uses a zero-padded month; use YY.M.N (for example ${match[1]}.${match[2]}.${match[3]}).`,
+      `${version} uses a zero-padded month; use YY.M.N (for example ${match[1]}.${Number(match[2])}.${match[3]}).`,
     );
   }
   if (!isValidProjectVersion(version)) {
@@ -119,7 +126,7 @@ function fail(message) {
   process.exit(1);
 }
 
-function agreedVersion() {
+function agreedRawVersion() {
   const found = versions();
   const values = Object.values(found);
   if (values.some((value) => value == null)) {
@@ -129,8 +136,12 @@ function agreedVersion() {
   if (unique.size !== 1) {
     fail(`Versions differ:\n${Object.entries(found).map(([file, value]) => `  ${file}: ${value}`).join("\n")}`);
   }
+  return values[0];
+}
+
+function agreedVersion() {
   try {
-    return rejectInvalidVersion(values[0]);
+    return rejectInvalidVersion(agreedRawVersion());
   } catch (err) {
     fail(err instanceof Error ? err.message : String(err));
   }
@@ -193,9 +204,14 @@ function updateNpmLock(text, name, current, next) {
 }
 
 function bump() {
-  const current = agreedVersion();
-  const prefix = currentPrefix();
-  const next = nextBumpVersion(current, prefix);
+  const raw = agreedRawVersion();
+  let next;
+  try {
+    next = nextBumpVersion(normalizeProjectVersion(raw), currentPrefix());
+  } catch (err) {
+    fail(err instanceof Error ? err.message : String(err));
+  }
+  const current = raw;
 
   let updates;
   try {
