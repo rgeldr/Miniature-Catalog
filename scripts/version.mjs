@@ -1,7 +1,50 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 
-const versionPattern = /^(\d{2})\.(0[1-9]|1[0-2])\.([1-9]\d*)$/;
+/** YY.M.N — month without leading zero (semver-safe). */
+export const versionPattern = /^(\d{2})\.(1[0-2]|[1-9])\.([1-9]\d*)$/;
+
+const paddedMonthPattern = /^(\d{2})\.0([1-9])\.([1-9]\d*)$/;
+
+export function isValidProjectVersion(version) {
+  return versionPattern.test(version);
+}
+
+export function versionMonthPrefix(version) {
+  const match = versionPattern.exec(version);
+  if (!match) return null;
+  return `${match[1]}.${match[2]}`;
+}
+
+export function currentPrefix(now = new Date()) {
+  const year = String(now.getFullYear() % 100).padStart(2, "0");
+  const month = now.getMonth() + 1;
+  return `${year}.${month}`;
+}
+
+export function nextBumpVersion(current, prefixNow) {
+  const match = versionPattern.exec(current);
+  if (!match) {
+    throw new Error(`${current} is not YY.M.N. Example: 27.1.1`);
+  }
+  const currentMonth = versionMonthPrefix(current);
+  return currentMonth === prefixNow
+    ? `${prefixNow}.${Number(match[3]) + 1}`
+    : `${prefixNow}.1`;
+}
+
+export function rejectInvalidVersion(version) {
+  if (paddedMonthPattern.test(version)) {
+    const match = paddedMonthPattern.exec(version);
+    throw new Error(
+      `${version} uses a zero-padded month; use YY.M.N (for example ${match[1]}.${match[2]}.${match[3]}).`,
+    );
+  }
+  if (!isValidProjectVersion(version)) {
+    throw new Error(`${version} is not YY.M.N. Example: 27.1.1`);
+  }
+  return version;
+}
 
 const rootName = "miniature-catalog";
 const uiName = "miniature-catalog-ui";
@@ -21,13 +64,6 @@ const files = {
 
 function read(url) {
   return readFileSync(url, "utf8");
-}
-
-function currentPrefix() {
-  const now = new Date();
-  const year = String(now.getFullYear() % 100).padStart(2, "0");
-  const month = String(now.getMonth() + 1).padStart(2, "0");
-  return `${year}.${month}`;
 }
 
 function cargoVersion(text) {
@@ -93,16 +129,16 @@ function agreedVersion() {
   if (unique.size !== 1) {
     fail(`Versions differ:\n${Object.entries(found).map(([file, value]) => `  ${file}: ${value}`).join("\n")}`);
   }
-  const version = values[0];
-  if (!versionPattern.test(version)) {
-    fail(`${version} is not YY.MM.N. Example: 26.10.1`);
+  try {
+    return rejectInvalidVersion(values[0]);
+  } catch (err) {
+    fail(err instanceof Error ? err.message : String(err));
   }
-  return version;
 }
 
 function check() {
   const version = agreedVersion();
-  const prefix = version.slice(0, 5);
+  const prefix = versionMonthPrefix(version);
   const expected = currentPrefix();
   if (prefix !== expected) {
     fail(`${version} is not this month (${expected}). Run npm run version:bump`);
@@ -158,11 +194,8 @@ function updateNpmLock(text, name, current, next) {
 
 function bump() {
   const current = agreedVersion();
-  const match = versionPattern.exec(current);
   const prefix = currentPrefix();
-  const next = `${match[1]}.${match[2]}` === prefix
-    ? `${prefix}.${Number(match[3]) + 1}`
-    : `${prefix}.1`;
+  const next = nextBumpVersion(current, prefix);
 
   let updates;
   try {

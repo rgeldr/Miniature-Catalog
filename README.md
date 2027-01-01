@@ -87,7 +87,7 @@ Linux needs the WebKitGTK libraries Tauri links against. On Linux the data folde
 
 ## Version and release
 
-Versions are `YY.MM.N` (for example `26.10.1`). The same number is written in every place the app records its version:
+Versions are `YY.M.N` (for example `27.1.1` for January 2027, or `26.12.1` for December 2026). Single-digit months are not zero-padded so Cargo, Tauri, and npm accept the string as semver. The same number is written in every place the app records its version:
 
 - `package.json` and `package-lock.json`
 - `frontend/package.json` and `frontend/package-lock.json`
@@ -105,9 +105,9 @@ npm run version:bump
 npm test
 ```
 
-`npm run version:check` fails unless `YY.MM` is the current month. `npm run version:bump` adds one to `N` in the current month, or starts at `.1` when the month changes. `npm test` runs `scripts/version.test.mjs`. The same bump and check commands are `node scripts/version.mjs bump` and `node scripts/version.mjs check`.
+`npm run version:check` fails unless the `YY.M` prefix is the current month. `npm run version:bump` adds one to `N` in the current month, or starts at `.1` when the month changes. `npm test` runs `scripts/version.test.mjs`. The same bump and check commands are `node scripts/version.mjs bump` and `node scripts/version.mjs check`.
 
-`26.10.1` is a valid semver. A January version written as `26.01.1` is not, because of the leading zero. `npm run tauri build` runs `npm run version:check` before it compiles, so a stale month fails the build.
+`27.1.1` is valid semver. A January version written as `27.01.1` is not, because of the leading zero on the month. `npm run tauri build` runs `npm run version:check` before it compiles, so a stale month fails the build.
 
 ```powershell
 npm run release

@@ -1,6 +1,6 @@
 [package]
 name = "miniature-catalog-desktop"
-version = "26.10.1"
+version = "27.1.1"
 description = "Desktop window for the miniature catalog"
 edition = "2021"
 publish = false
