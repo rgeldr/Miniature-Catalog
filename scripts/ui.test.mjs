@@ -182,7 +182,7 @@ assert.equal(document.querySelector("#help-menu").hidden, true, "closeMenus hide
 assert.equal(document.querySelector("#token-form").hidden, true);
 assert.equal(document.querySelector("#desktop-panel").hidden, false);
 assert.equal(document.querySelector("#admin-token").textContent, "admin-token-value-ok");
-assert.equal(document.querySelector("#about-version").textContent, "26.10.1");
+assert.equal(document.querySelector("#about-version").textContent, "27.1.1");
 assert.match(document.querySelector("#results").textContent, /Orc Archer/);
 assert.match(document.querySelector("#filters").textContent, /orc/);
 assert.match(document.querySelector("#report").textContent, /Desk/);
